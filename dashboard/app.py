@@ -581,10 +581,14 @@ def main() -> None:
             "Sumber Data",
             ["Live (EMQX / SQLite)", "Simulation Mode (Tanpa Hardware)"],
             index=1 if storage.get_latest_event() is None else 0,
+            key="data_source_mode",
         )
+        is_live_mode = mode.startswith("Live")
 
         dev_status = storage.get_device_status(settings.device_id)
         status_label = str(dev_status.get("status", "offline")).upper() if dev_status else "BELUM TERHUBUNG"
+        if is_live_mode and status_label == "SIMULATED":
+            status_label = "MENUNGGU DATA LIVE"
         st.caption(f"Broker EMQX: `{settings.emqx_host}:{settings.emqx_port}` | Status Sabuk: **{status_label}**")
 
         if mode.startswith("Simulation"):
@@ -628,7 +632,7 @@ def main() -> None:
                 storage.update_phone_gps(settings.device_id, lat=float(in_lat), lon=float(in_lon), accuracy_m=8.0)
                 st.success("Koordinat fallback tersimpan di cache SQLite.")
 
-        sessions = storage.list_sessions(include_simulated=True)
+        sessions = storage.list_sessions(include_simulated=not is_live_mode)
         selected_session_id: str | None = None
         if sessions:
             sess_map = {
@@ -637,13 +641,22 @@ def main() -> None:
             }
             default_idx = 0
             if "active_session_id" in st.session_state:
+                active_val = st.session_state["active_session_id"]
+                matched = False
                 for idx, val in enumerate(sess_map.values()):
-                    if val == st.session_state["active_session_id"]:
+                    if val == active_val:
                         default_idx = idx
+                        matched = True
                         break
+                if not matched:
+                    st.session_state.pop("active_session_id", None)
             chosen_sess_label = st.selectbox("Sesi Perjalanan Aktif", list(sess_map.keys()), index=default_idx)
             selected_session_id = sess_map[chosen_sess_label]
             st.session_state["active_session_id"] = selected_session_id
+        else:
+            st.session_state.pop("active_session_id", None)
+            if is_live_mode:
+                st.info("Mode Live aktif: menunggu telemetri nyata dari EMQX (belum ada sesi live di SQLite).")
 
         if st.button("Muat Ulang Data", use_container_width=True):
             st.rerun()
@@ -672,7 +685,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    latest_event = storage.get_latest_event(session_id=selected_session_id)
+    latest_event = storage.get_latest_event(session_id=selected_session_id) if selected_session_id else None
     session_events = storage.get_session_events(selected_session_id) if selected_session_id else []
 
     tab_live, tab_timeline, tab_llm, tab_eval = st.tabs(
