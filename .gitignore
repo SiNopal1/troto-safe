@@ -1,0 +1,38 @@
+# Kredensial & Rahasia (Wajib Diabaikan)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+firmware/**/secrets.h
+
+# Lingkungan Python & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Database Runtime Lokal, Frame Sementara & Log
+data/runtime/*.db
+data/runtime/*.db-journal
+data/runtime/*.db-wal
+data/runtime/frames/
+*.log
+
+# Output Sementara Generator PDF (PDF final tetap disertakan)
+docs/architecture_guide.html
+
+# Artefak Build Firmware (PlatformIO / Arduino IDE)
+.pio/
+build/
+*.bin
+*.elf
+
+# Berkas Sistem Operasi & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/.ropeproject

@@ -1,0 +1,374 @@
+{
+  "dataset_dir": "D:\\06_Kompe\\samsung\\dataset",
+  "selected_indices": [
+    1,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    13,
+    17,
+    18,
+    19,
+    21,
+    23,
+    25,
+    26
+  ],
+  "selected_features": [
+    "center_std_luma",
+    "border_std_luma",
+    "center_edge_mean",
+    "center_edge_max",
+    "center_edge_density",
+    "border_edge_mean",
+    "horiz_edge_mean",
+    "vert_edge_mean",
+    "laplacian_var_center",
+    "center_r_std",
+    "center_g_std",
+    "center_b_std",
+    "center_sat_std",
+    "dark_lower_ratio",
+    "quad_tl_edge",
+    "quad_tr_edge"
+  ],
+  "metrics": {
+    "train_samples": 4144,
+    "val_samples": 1264,
+    "test_samples": 602,
+    "test_obstacle_samples": 364,
+    "test_clear_samples": 238,
+    "top_k": 16,
+    "accuracy": 0.760797342192691,
+    "precision": 0.8072625698324022,
+    "recall": 0.7939560439560439,
+    "f1": 0.8005540166204986,
+    "roc_auc": 0.8335718902945793
+  },
+  "feature_ranking": [
+    {
+      "rank": 1,
+      "index": 21,
+      "feature": "center_sat_std",
+      "selected": true,
+      "combined_score": 0.923,
+      "mutual_info": 0.1967,
+      "anova_f": 1417.03,
+      "rf_importance": 0.1519
+    },
+    {
+      "rank": 2,
+      "index": 6,
+      "feature": "center_edge_max",
+      "selected": true,
+      "combined_score": 0.8198,
+      "mutual_info": 0.19,
+      "anova_f": 1842.6,
+      "rf_importance": 0.0749
+    },
+    {
+      "rank": 3,
+      "index": 23,
+      "feature": "dark_lower_ratio",
+      "selected": true,
+      "combined_score": 0.6785,
+      "mutual_info": 0.1791,
+      "anova_f": 392.31,
+      "rf_importance": 0.1385
+    },
+    {
+      "rank": 4,
+      "index": 11,
+      "feature": "vert_edge_mean",
+      "selected": true,
+      "combined_score": 0.6556,
+      "mutual_info": 0.1573,
+      "anova_f": 1171.29,
+      "rf_importance": 0.0807
+    },
+    {
+      "rank": 5,
+      "index": 5,
+      "feature": "center_edge_mean",
+      "selected": true,
+      "combined_score": 0.609,
+      "mutual_info": 0.1616,
+      "anova_f": 1359.71,
+      "rf_importance": 0.0406
+    },
+    {
+      "rank": 6,
+      "index": 8,
+      "feature": "border_edge_mean",
+      "selected": true,
+      "combined_score": 0.6015,
+      "mutual_info": 0.1566,
+      "anova_f": 1294.66,
+      "rf_importance": 0.0464
+    },
+    {
+      "rank": 7,
+      "index": 7,
+      "feature": "center_edge_density",
+      "selected": true,
+      "combined_score": 0.575,
+      "mutual_info": 0.1697,
+      "anova_f": 1367.93,
+      "rf_importance": 0.0181
+    },
+    {
+      "rank": 8,
+      "index": 19,
+      "feature": "center_b_std",
+      "selected": true,
+      "combined_score": 0.5749,
+      "mutual_info": 0.1559,
+      "anova_f": 1259.34,
+      "rf_importance": 0.0377
+    },
+    {
+      "rank": 9,
+      "index": 3,
+      "feature": "border_std_luma",
+      "selected": true,
+      "combined_score": 0.5662,
+      "mutual_info": 0.1546,
+      "anova_f": 1281.9,
+      "rf_importance": 0.0329
+    },
+    {
+      "rank": 10,
+      "index": 18,
+      "feature": "center_g_std",
+      "selected": true,
+      "combined_score": 0.5416,
+      "mutual_info": 0.1462,
+      "anova_f": 1258.97,
+      "rf_importance": 0.0301
+    },
+    {
+      "rank": 11,
+      "index": 13,
+      "feature": "laplacian_var_center",
+      "selected": true,
+      "combined_score": 0.5331,
+      "mutual_info": 0.1693,
+      "anova_f": 909.37,
+      "rf_importance": 0.0372
+    },
+    {
+      "rank": 12,
+      "index": 1,
+      "feature": "center_std_luma",
+      "selected": true,
+      "combined_score": 0.5232,
+      "mutual_info": 0.1514,
+      "anova_f": 1202.38,
+      "rf_importance": 0.0223
+    },
+    {
+      "rank": 13,
+      "index": 17,
+      "feature": "center_r_std",
+      "selected": true,
+      "combined_score": 0.4764,
+      "mutual_info": 0.148,
+      "anova_f": 1087.42,
+      "rf_importance": 0.0131
+    },
+    {
+      "rank": 14,
+      "index": 26,
+      "feature": "quad_tr_edge",
+      "selected": true,
+      "combined_score": 0.4637,
+      "mutual_info": 0.1292,
+      "anova_f": 1095.42,
+      "rf_importance": 0.0212
+    },
+    {
+      "rank": 15,
+      "index": 10,
+      "feature": "horiz_edge_mean",
+      "selected": true,
+      "combined_score": 0.4582,
+      "mutual_info": 0.1397,
+      "anova_f": 1080.85,
+      "rf_importance": 0.0118
+    },
+    {
+      "rank": 16,
+      "index": 25,
+      "feature": "quad_tl_edge",
+      "selected": true,
+      "combined_score": 0.446,
+      "mutual_info": 0.128,
+      "anova_f": 1083.5,
+      "rf_importance": 0.015
+    },
+    {
+      "rank": 17,
+      "index": 27,
+      "feature": "quad_bl_edge",
+      "selected": false,
+      "combined_score": 0.4033,
+      "mutual_info": 0.1235,
+      "anova_f": 924.27,
+      "rf_importance": 0.0122
+    },
+    {
+      "rank": 18,
+      "index": 28,
+      "feature": "quad_br_edge",
+      "selected": false,
+      "combined_score": 0.385,
+      "mutual_info": 0.1183,
+      "anova_f": 814.59,
+      "rf_importance": 0.0169
+    },
+    {
+      "rank": 19,
+      "index": 15,
+      "feature": "center_g_mean",
+      "selected": false,
+      "combined_score": 0.273,
+      "mutual_info": 0.0724,
+      "anova_f": 540.09,
+      "rf_importance": 0.024
+    },
+    {
+      "rank": 20,
+      "index": 0,
+      "feature": "center_mean_luma",
+      "selected": false,
+      "combined_score": 0.2632,
+      "mutual_info": 0.0721,
+      "anova_f": 540.55,
+      "rf_importance": 0.0197
+    },
+    {
+      "rank": 21,
+      "index": 14,
+      "feature": "center_r_mean",
+      "selected": false,
+      "combined_score": 0.2452,
+      "mutual_info": 0.0601,
+      "anova_f": 532.09,
+      "rf_importance": 0.0215
+    },
+    {
+      "rank": 22,
+      "index": 4,
+      "feature": "center_border_luma_diff",
+      "selected": false,
+      "combined_score": 0.2399,
+      "mutual_info": 0.0635,
+      "anova_f": 440.28,
+      "rf_importance": 0.024
+    },
+    {
+      "rank": 23,
+      "index": 30,
+      "feature": "band_mid_luma",
+      "selected": false,
+      "combined_score": 0.2208,
+      "mutual_info": 0.0563,
+      "anova_f": 463.61,
+      "rf_importance": 0.0189
+    },
+    {
+      "rank": 24,
+      "index": 16,
+      "feature": "center_b_mean",
+      "selected": false,
+      "combined_score": 0.2196,
+      "mutual_info": 0.0601,
+      "anova_f": 440.88,
+      "rf_importance": 0.0173
+    },
+    {
+      "rank": 25,
+      "index": 20,
+      "feature": "center_sat_mean",
+      "selected": false,
+      "combined_score": 0.2065,
+      "mutual_info": 0.0756,
+      "anova_f": 303.28,
+      "rf_importance": 0.0107
+    },
+    {
+      "rank": 26,
+      "index": 9,
+      "feature": "center_border_edge_ratio",
+      "selected": false,
+      "combined_score": 0.1568,
+      "mutual_info": 0.0438,
+      "anova_f": 344.16,
+      "rf_importance": 0.0092
+    },
+    {
+      "rank": 27,
+      "index": 2,
+      "feature": "border_mean_luma",
+      "selected": false,
+      "combined_score": 0.14,
+      "mutual_info": 0.0393,
+      "anova_f": 269.11,
+      "rf_importance": 0.0113
+    },
+    {
+      "rank": 28,
+      "index": 24,
+      "feature": "bright_ratio",
+      "selected": false,
+      "combined_score": 0.1238,
+      "mutual_info": 0.0643,
+      "anova_f": 3.7,
+      "rf_importance": 0.0065
+    },
+    {
+      "rank": 29,
+      "index": 31,
+      "feature": "band_bot_luma",
+      "selected": false,
+      "combined_score": 0.0935,
+      "mutual_info": 0.0194,
+      "anova_f": 171.68,
+      "rf_importance": 0.0135
+    },
+    {
+      "rank": 30,
+      "index": 29,
+      "feature": "band_top_luma",
+      "selected": false,
+      "combined_score": 0.0722,
+      "mutual_info": 0.0144,
+      "anova_f": 170.89,
+      "rf_importance": 0.0077
+    },
+    {
+      "rank": 31,
+      "index": 22,
+      "feature": "skin_pixel_ratio",
+      "selected": false,
+      "combined_score": 0.062,
+      "mutual_info": 0.0291,
+      "anova_f": 7.4,
+      "rf_importance": 0.0052
+    },
+    {
+      "rank": 32,
+      "index": 12,
+      "feature": "hv_edge_ratio",
+      "selected": false,
+      "combined_score": 0.0513,
+      "mutual_info": 0.0186,
+      "anova_f": 2.95,
+      "rf_importance": 0.0087
+    }
+  ]
+}
