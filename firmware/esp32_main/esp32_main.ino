@@ -446,7 +446,16 @@ bool isMqttConfigured() {
 }
 
 void ensureConnectivity(unsigned long now) {
-  if (!isMqttConfigured() || WiFi.status() != WL_CONNECTED) {
+  if (!isMqttConfigured()) {
+    return;
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    if (now - lastMqttAttemptMs >= MQTT_RECONNECT_INTERVAL_MS) {
+      lastMqttAttemptMs = now;
+      Serial.printf("[WIFI] Not connected to '%s' (status=%d), retrying...\n", WIFI_SSID, static_cast<int>(WiFi.status()));
+      WiFi.disconnect(false);
+      WiFi.begin(WIFI_SSID, WIFI_PASS);
+    }
     return;
   }
   if (mqttClient.connected()) {
@@ -474,6 +483,9 @@ void ensureConnectivity(unsigned long now) {
   if (ok) {
     String onlinePayload = String("{\"device_id\":\"") + DEVICE_ID + "\",\"status\":\"online\",\"board\":\"esp32_main\"}";
     mqttClient.publish(topicStatus.c_str(), onlinePayload.c_str(), true);
+    Serial.printf("[EMQX] Direct connected to %s:%d\n", EMQX_HOST, EMQX_PORT);
+  } else {
+    Serial.printf("[EMQX] Direct connect failed, state=%d\n", mqttClient.state());
   }
 }
 
@@ -628,6 +640,8 @@ void setup() {
   // Nyalakan radio WiFi ESP32 Main hanya jika EMQX dikonfigurasi agar hemat arus (~250 mA) & bebas brownout
   if (isMqttConfigured()) {
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
+    WiFi.setAutoReconnect(true);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     WiFi.setTxPower(WIFI_POWER_15dBm);
   } else {
@@ -637,9 +651,9 @@ void setup() {
 #if EMQX_USE_TLS
   netClient.setInsecure();
 #endif
-  netClient.setTimeout(2);
+  netClient.setTimeout(10);
   mqttClient.setServer(EMQX_HOST, EMQX_PORT);
-  mqttClient.setSocketTimeout(2);
+  mqttClient.setSocketTimeout(10);
   mqttClient.setKeepAlive(30);
   mqttClient.setBufferSize(1024);
 
@@ -673,7 +687,7 @@ void printSerialMonitorStatus(unsigned long now) {
     (ultrasonicFilter.smoothedCm >= DETECTION_MIN_CM && ultrasonicFilter.smoothedCm <= DETECTION_MAX_CM);
   Serial.printf(
     "[MON t=%lums] dist=%.1fcm (raw=%.1fcm, echo=%ldus, valid=%s, ready=%s, obj=%s) | "
-    "cv=%s (%.2f, cam_ok=%s, err=%s) | vib_D22=%s (%s, pwm=%u) | gps=%s | mqtt=%s\n",
+    "cv=%s (%.2f, cam_ok=%s, err=%s) | vib_D22=%s (%s, pwm=%u) | gps=%s | wifi=%s(%d) | mqtt=%s\n",
     now,
     ultrasonicFilter.smoothedCm,
     ultrasonicFilter.lastRawCm,
@@ -689,6 +703,8 @@ void printSerialMonitorStatus(unsigned long now) {
     haptic.pattern.c_str(),
     static_cast<unsigned int>(haptic.targetDuty),
     gpsFix ? "FIX" : "NO_FIX",
+    (WiFi.status() == WL_CONNECTED) ? "UP" : "DOWN",
+    static_cast<int>(WiFi.status()),
     mqttClient.connected() ? "UP" : "DOWN"
   );
 #endif
