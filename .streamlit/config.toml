@@ -1,0 +1,127 @@
+# High-contrast dual-mode operational dashboard theme for Smart Belt
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "8px"
+buttonRadius = "8px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "13px"
+headingFontSizes = ["26px", "20px", "17px", "15px", "14px", "12px"]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+metricValueFontSize = "1.8rem"
+metricValueFontWeight = 700
+linkUnderline = false
+paddingTop = "0.75rem"
+paddingBottom = "2rem"
+
+[theme.light]
+primaryColor = "#1D4ED8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+codeBackgroundColor = "#E2E8F0"
+textColor = "#0B1220"
+linkColor = "#1D4ED8"
+borderColor = "#94A3B8"
+codeTextColor = "#0F172A"
+greenColor = "#15803D"
+redColor = "#B91C1C"
+yellowColor = "#B45309"
+orangeColor = "#C2410C"
+blueColor = "#1D4ED8"
+violetColor = "#6D28D9"
+grayColor = "#475569"
+chartCategoricalColors = [
+    "#1D4ED8",
+    "#15803D",
+    "#B91C1C",
+    "#C2410C",
+    "#6D28D9",
+    "#0369A1",
+    "#475569",
+    "#B45309",
+]
+chartSequentialColors = [
+    "#EFF6FF",
+    "#DBEAFE",
+    "#BFDBFE",
+    "#93C5FD",
+    "#60A5FA",
+    "#3B82F6",
+    "#2563EB",
+    "#1D4ED8",
+    "#1E40AF",
+    "#1E3A8A",
+]
+dataframeBorderColor = "#94A3B8"
+dataframeHeaderBackgroundColor = "#E2E8F0"
+dataframeHeaderTextColor = "#0B1220"
+
+[theme.dark]
+primaryColor = "#3B82F6"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#162033"
+codeBackgroundColor = "#1E293B"
+codeTextColor = "#F8FAFC"
+textColor = "#F8FAFC"
+linkColor = "#60A5FA"
+borderColor = "#475569"
+greenColor = "#22C55E"
+redColor = "#F87171"
+yellowColor = "#FACC15"
+orangeColor = "#FB923C"
+blueColor = "#60A5FA"
+violetColor = "#A78BFA"
+grayColor = "#CBD5E1"
+chartCategoricalColors = [
+    "#60A5FA",
+    "#22C55E",
+    "#F87171",
+    "#FB923C",
+    "#A78BFA",
+    "#38BDF8",
+    "#CBD5E1",
+    "#FACC15",
+]
+chartSequentialColors = [
+    "#172554",
+    "#1E3A8A",
+    "#1E40AF",
+    "#1D4ED8",
+    "#2563EB",
+    "#3B82F6",
+    "#60A5FA",
+    "#93C5FD",
+    "#BFDBFE",
+    "#DBEAFE",
+]
+dataframeBorderColor = "#475569"
+dataframeHeaderBackgroundColor = "#1E293B"
+dataframeHeaderTextColor = "#FFFFFF"
+
+[theme.sidebar]
+paddingTop = "0.75rem"
+paddingBottom = "1.5rem"
+
+[theme.light.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+codeBackgroundColor = "#1E293B"
+codeTextColor = "#F8FAFC"
+textColor = "#F8FAFC"
+borderColor = "#334155"
+primaryColor = "#3B82F6"
+linkColor = "#93C5FD"
+
+[theme.dark.sidebar]
+backgroundColor = "#020617"
+secondaryBackgroundColor = "#111827"
+codeBackgroundColor = "#1E293B"
+codeTextColor = "#F8FAFC"
+textColor = "#F8FAFC"
+borderColor = "#334155"
+primaryColor = "#3B82F6"
+linkColor = "#93C5FD"
