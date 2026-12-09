@@ -96,7 +96,7 @@ class GeminiProvider(BaseLLMProvider):
         config = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.2,
-            max_output_tokens=800,
+            max_output_tokens=10000,
             thinking_config=types.ThinkingConfig(
                 thinking_level=types.ThinkingLevel.MINIMAL,
             ),
