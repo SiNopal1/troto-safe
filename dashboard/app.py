@@ -21,7 +21,7 @@ if str(ROOT_DIR) not in sys.path:
 from dashboard.simulator import WalkingSimulator
 from iot_bridge.config import Settings, load_settings
 from iot_bridge.storage import BeltStorage
-from llm_assistant.context_builder import build_grounded_context
+from llm_assistant.context_builder import build_grounded_context, serialize_context_for_llm
 from llm_assistant.guardrails import CircuitBreaker, SafeLLMAssistant
 from llm_assistant.providers import GeminiProvider, OllamaProvider
 from ml.src.risk_predictor import RiskPredictor
@@ -89,18 +89,32 @@ def _resolve_location(
     return None, None, "Belum ada GPS", False
 
 
+GEMINI_MODEL_NAME = "gemini-3.6-flash"
+
+
+def _resolve_gemini_runtime(settings: Settings) -> tuple[str, str, bool]:
+    """Return (api_key, model_name, is_ready) locked to gemini-3.6-flash."""
+    session_key = str(st.session_state.get("gemini_api_key_input", "") or "").strip()
+    api_key = session_key or _read_secret("GEMINI_API_KEY", settings.gemini_api_key).strip()
+    has_gemini = bool(api_key and api_key != "your_gemini_api_key_here")
+    return api_key, GEMINI_MODEL_NAME, has_gemini
+
+
 def _build_assistant(settings: Settings) -> SafeLLMAssistant:
-    api_key = _read_secret("GEMINI_API_KEY", settings.gemini_api_key)
-    gemini_model = _read_secret("GEMINI_MODEL", settings.gemini_model)
+    api_key, gemini_model, has_gemini = _resolve_gemini_runtime(settings)
     ollama_url = _read_secret("OLLAMA_BASE_URL", settings.ollama_base_url)
     ollama_model = _read_secret("OLLAMA_MODEL", settings.ollama_model)
 
-    if "llm_circuit_breaker" not in st.session_state:
+    if st.session_state.get("_last_gemini_key_sig") != api_key:
+        st.session_state["_last_gemini_key_sig"] = api_key
+        st.session_state["llm_circuit_breaker"] = CircuitBreaker(
+            failure_threshold=2, recovery_seconds=60
+        )
+    elif "llm_circuit_breaker" not in st.session_state:
         st.session_state["llm_circuit_breaker"] = CircuitBreaker(
             failure_threshold=2, recovery_seconds=60
         )
 
-    has_gemini = bool(api_key and api_key != "your_gemini_api_key_here")
     llm_enabled = settings.llm_enabled or has_gemini
 
     primary = GeminiProvider(
@@ -536,11 +550,61 @@ def _render_llm_tab(
         session_id=selected_session_id,
         stale_after_sec=45,
         history_limit=50,
+        device_id=settings.device_id,
     )
+    _, active_gemini_model, gemini_ready = _resolve_gemini_runtime(settings)
     assistant = _build_assistant(settings)
 
     n50 = int(context.get("last_50_count") or 0)
     stats50 = context.get("last_50_stats") or {}
+
+    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            if gemini_ready:
+                st.badge(
+                    f"Gemini aktif ({active_gemini_model})",
+                    icon=":material/auto_awesome:",
+                    color="green",
+                )
+            else:
+                st.badge(
+                    "Gemini belum dikonfigurasi (mode lokal)",
+                    icon=":material/key_off:",
+                    color="orange",
+                )
+            st.caption(f"Konteks otomatis: {n50} data terakhir")
+
+        with st.container(horizontal=True, vertical_alignment="center"):
+            with st.popover("Pengaturan Gemini", icon=":material/tune:"):
+                st.text_input(
+                    "Gemini API key",
+                    type="password",
+                    placeholder="AIza...",
+                    help="Disimpan hanya untuk sesi ini. Dapat juga diatur di .env atau .streamlit/secrets.toml.",
+                    key="gemini_api_key_input",
+                )
+                st.caption(f"Model terkunci: `{GEMINI_MODEL_NAME}`")
+                if st.button(
+                    "Reset koneksi Gemini",
+                    icon=":material/restart_alt:",
+                    width="stretch",
+                    key="btn_reset_gemini_cb",
+                ):
+                    st.session_state["llm_circuit_breaker"] = CircuitBreaker(
+                        failure_threshold=2, recovery_seconds=60
+                    )
+                    st.toast("Circuit breaker Gemini direset", icon=":material/check_circle:")
+            if st.session_state.get("llm_messages"):
+                if st.button("Hapus chat", icon=":material/delete_sweep:", key="btn_clear_chat"):
+                    st.session_state["llm_messages"] = []
+                    st.rerun()
+
+    if not gemini_ready:
+        st.info(
+            "Masukkan `GEMINI_API_KEY` melalui tombol **Pengaturan Gemini** di atas atau isi di berkas `.env` agar chatbot menjawab menggunakan Google Gemini.",
+            title="Integrasi Gemini siap diaktifkan",
+            icon=":material/auto_awesome:",
+        )
 
     with st.grid(4, gap="small"):
         st.metric(
@@ -593,12 +657,32 @@ def _render_llm_tab(
                 icon=":material/download:",
             )
 
+    ctx_expander = st.expander(
+        "Pratinjau konteks data sebelum dikirim ke Gemini",
+        icon=":material/data_object:",
+        on_change="rerun",
+    )
+    with ctx_expander:
+        if ctx_expander.open:
+            preview_payload = serialize_context_for_llm(
+                context,
+                chat_history=st.session_state.get("llm_messages", [])[-6:],
+            )
+            img_candidate = context.get("latest_obstacle_frame_path") or context.get("latest_frame_path")
+            img_status = "Ya (foto obstacle/terakhir tersedia)" if (attach_img and img_candidate) else "Tidak"
+            st.caption(
+                f"Data ini otomatis disisipkan sebagai konteks JSON ke Gemini sebelum menjawab. Lampiran foto: {img_status}."
+            )
+            st.json(preview_payload, expanded=1)
+
     if "llm_messages" not in st.session_state:
         st.session_state["llm_messages"] = []
 
     for msg in st.session_state["llm_messages"]:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+            if msg.get("warning"):
+                st.caption(f"Catatan fallback: {msg['warning']}")
             if msg.get("meta"):
                 st.caption(msg["meta"])
 
@@ -622,24 +706,43 @@ def _render_llm_tab(
             suggestions_slot.empty()
 
     if prompt:
+        prior_history = list(st.session_state["llm_messages"][-6:])
         st.session_state["llm_messages"].append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
+        status_label_running = (
+            f":shimmer[Mengirim konteks {n50} data ke Gemini ({active_gemini_model})...]"
+            if gemini_ready
+            else f":shimmer[Menyusun ringkasan dari {n50} data terakhir...]"
+        )
         with st.chat_message("assistant"):
-            with st.status(":shimmer[Menganalisis 50 data terakhir...]", type="compact") as status:
+            with st.status(status_label_running, type="compact") as status:
                 res = assistant.answer_question(
                     question=prompt,
                     context=context,
                     attach_obstacle_image=attach_img,
+                    chat_history=prior_history,
                 )
                 status.update(label=f"Selesai ({res.provider_used})", state="complete")
             st.markdown(res.answer)
-            meta_txt = f"Sumber: {res.provider_used} | {n50} data"
+            warn_txt = res.error_note if (res.fallback_triggered and res.error_note) else None
+            if warn_txt:
+                st.caption(f"Catatan fallback: {warn_txt}")
+            photo_tag = "Foto: Ya" if res.used_image else "Foto: Tidak"
+            provider_label = (
+                f"gemini ({active_gemini_model})" if res.provider_used == "gemini" else res.provider_used
+            )
+            meta_txt = f"Sumber: {provider_label} | {n50} data | {photo_tag}"
             st.caption(meta_txt)
 
         st.session_state["llm_messages"].append(
-            {"role": "assistant", "content": res.answer, "meta": meta_txt}
+            {
+                "role": "assistant",
+                "content": res.answer,
+                "meta": meta_txt,
+                "warning": warn_txt,
+            }
         )
 
 

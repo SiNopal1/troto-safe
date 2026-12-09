@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dashboard.simulator import WalkingSimulator
 from iot_bridge.storage import BeltStorage
-from llm_assistant.context_builder import build_grounded_context
+from llm_assistant.context_builder import build_grounded_context, serialize_context_for_llm
 from llm_assistant.guardrails import SAFETY_DISCLAIMER, CircuitBreaker, SafeLLMAssistant
 from llm_assistant.providers import BaseLLMProvider
 from ml.src.risk_predictor import RiskPredictor
@@ -18,6 +18,7 @@ class _SpySuccessProvider(BaseLLMProvider):
     def __init__(self) -> None:
         self.called = False
         self.last_image_path: str | None = None
+        self.last_context_json: str = ""
 
     def generate(
         self,
@@ -28,6 +29,7 @@ class _SpySuccessProvider(BaseLLMProvider):
     ) -> tuple[str, bool]:
         self.called = True
         self.last_image_path = image_path
+        self.last_context_json = context_json
         return "Terdeteksi obstacle pada jarak 62 cm, motor getar aktif.", bool(image_path)
 
 
@@ -122,3 +124,37 @@ def test_circuit_breaker_and_layered_fallback_never_crash(tmp_path: Path) -> Non
     assert res_2.provider_used == "local_summary_fallback"
     assert cb.is_open is True
     assert res_2.safety_disclaimer == SAFETY_DISCLAIMER
+
+
+def test_context_serialization_and_chat_history_passed_to_gemini(tmp_path: Path) -> None:
+    storage = BeltStorage(db_path=tmp_path / "sim.db", frames_dir=tmp_path / "frames")
+    storage.update_device_status("belt-01", "online", {"rssi": -55})
+    predictor = RiskPredictor(model_path=tmp_path / "missing.joblib")
+    sim = WalkingSimulator(storage=storage, predictor=predictor, device_id="belt-01")
+    sid = sim.run_full_demo_session()
+
+    context = build_grounded_context(storage, session_id=sid, device_id="belt-01")
+    assert context["device_status"] is not None
+
+    history = [
+        {"role": "user", "content": "Bagaimana kondisi sekarang?"},
+        {"role": "assistant", "content": "Terdeteksi obstacle 62 cm."},
+    ]
+    serialized = serialize_context_for_llm(context, chat_history=history)
+    assert "latest_frame_path" not in serialized
+    assert "latest_obstacle_frame_path" not in serialized
+    assert serialized["has_obstacle_image"] is True
+    assert serialized["last_50_count"] == 16
+    assert len(serialized["chat_history"]) == 2
+
+    spy = _SpySuccessProvider()
+    assistant = SafeLLMAssistant(primary_provider=spy, enabled=True, include_image=True)
+    res = assistant.answer_question(
+        "Apakah jaraknya makin dekat?",
+        context,
+        chat_history=history,
+    )
+    assert res.provider_used == "gemini_spy"
+    assert '"chat_history"' in spy.last_context_json
+    assert '"last_50_stats"' in spy.last_context_json
+    assert '"timeline_tail"' in spy.last_context_json

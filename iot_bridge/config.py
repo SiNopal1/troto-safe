@@ -66,7 +66,7 @@ class Settings:
     llm_enabled: bool = False
     llm_provider: str = "gemini"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.6-flash"
     llm_include_image: bool = True
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.2"
@@ -101,7 +101,7 @@ def load_settings(env_file: str | Path | None = None) -> Settings:
         llm_enabled=_parse_bool(os.getenv("LLM_ENABLED"), default=False),
         llm_provider=os.getenv("LLM_PROVIDER", "gemini").strip().lower(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash").strip(),
         llm_include_image=_parse_bool(os.getenv("LLM_INCLUDE_IMAGE"), default=True),
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip(),
         ollama_model=os.getenv("OLLAMA_MODEL", "llama3.2").strip(),
