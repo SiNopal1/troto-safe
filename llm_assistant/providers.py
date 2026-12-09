@@ -50,7 +50,7 @@ class GeminiProvider(BaseLLMProvider):
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.6-flash",
         timeout_sec: int = 12,
     ) -> None:
         self.api_key = (api_key or "").strip()
@@ -70,7 +70,10 @@ class GeminiProvider(BaseLLMProvider):
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=self.api_key)
+        client = genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(timeout=max(1, int(self.timeout_sec)) * 1000),
+        )
         prompt_text = (
             f"KONTEKS TELEMETRI NYATA (JSON):\n{context_json}\n\n"
             f"PERTANYAAN PENGGUNA:\n{question}\n\n"

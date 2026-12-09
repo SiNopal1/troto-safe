@@ -11,6 +11,7 @@ import json
 import time
 from typing import Any
 
+from llm_assistant.context_builder import serialize_context_for_llm
 from llm_assistant.providers import BaseLLMProvider, LLMResponse
 
 SAFETY_DISCLAIMER = (
@@ -140,6 +141,7 @@ class SafeLLMAssistant:
         question: str,
         context: dict[str, Any],
         attach_obstacle_image: bool | None = None,
+        chat_history: list[dict[str, Any]] | None = None,
     ) -> LLMResponse:
         # 1. Tolak halusinasi bila belum ada data sama sekali
         if not context.get("data_available"):
@@ -174,12 +176,8 @@ class SafeLLMAssistant:
         if use_img:
             img_path = context.get("latest_obstacle_frame_path") or context.get("latest_frame_path")
 
-        # Kirim payload JSON ringkas ke LLM
-        prompt_context = {
-            k: v
-            for k, v in context.items()
-            if k not in {"latest_frame_path", "latest_obstacle_frame_path"}
-        }
+        # Kirim payload JSON ringkas (termasuk riwayat chat singkat bila ada) ke LLM
+        prompt_context = serialize_context_for_llm(context, chat_history=chat_history)
         context_json = json.dumps(prompt_context, indent=2, ensure_ascii=False)
 
         errors: list[str] = []

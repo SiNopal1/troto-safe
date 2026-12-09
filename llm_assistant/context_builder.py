@@ -49,20 +49,54 @@ def _compute_history_stats(events: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def serialize_context_for_llm(
+    context: dict[str, Any],
+    chat_history: list[dict[str, Any]] | None = None,
+    max_history_turns: int = 6,
+) -> dict[str, Any]:
+    """Menyusun payload JSON konteks yang bersih dan siap dikirim ke Gemini/LLM."""
+    prompt_context: dict[str, Any] = {
+        k: v
+        for k, v in context.items()
+        if k not in {"latest_frame_path", "latest_obstacle_frame_path"}
+    }
+    prompt_context["has_obstacle_image"] = bool(
+        context.get("latest_obstacle_frame_path") or context.get("latest_frame_path")
+    )
+    if chat_history:
+        trimmed = []
+        for item in chat_history[-max_history_turns:]:
+            role = str(item.get("role", "")).strip()
+            content = str(item.get("content", "")).strip()
+            if role in {"user", "assistant"} and content:
+                trimmed.append({"role": role, "content": content[:500]})
+        if trimmed:
+            prompt_context["chat_history"] = trimmed
+    return prompt_context
+
+
 def build_grounded_context(
     storage: BeltStorage,
     session_id: str | None = None,
     stale_after_sec: int = 30,
     history_limit: int = 50,
+    device_id: str | None = None,
 ) -> dict[str, Any]:
     """Merangkai JSON konteks berbasis hingga `history_limit` (default 50) data terbaru di SQLite."""
     latest = storage.get_latest_event(session_id=session_id)
+    resolved_dev_id = (
+        str(latest.get("device_id"))
+        if latest and latest.get("device_id")
+        else (device_id or None)
+    )
+    dev_status = storage.get_device_status(resolved_dev_id) if resolved_dev_id else None
     if latest is None:
         return {
             "data_available": False,
             "is_stale": True,
             "last_updated_seconds_ago": None,
             "session_id": session_id,
+            "device_status": dev_status,
             "last_50_count": 0,
             "last_50_stats": _compute_history_stats([]),
             "latest_event": None,
@@ -127,6 +161,7 @@ def build_grounded_context(
         "is_stale": is_stale,
         "last_updated_seconds_ago": age_sec,
         "session_id": resolved_session,
+        "device_status": dev_status,
         "is_simulated": bool(latest.get("is_simulated", False)),
         "last_50_count": len(tail),
         "last_50_stats": _compute_history_stats(recent_events),
