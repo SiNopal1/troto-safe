@@ -178,7 +178,7 @@ class SafeLLMAssistant:
 
         # Kirim payload JSON ringkas (termasuk riwayat chat singkat bila ada) ke LLM
         prompt_context = serialize_context_for_llm(context, chat_history=chat_history)
-        context_json = json.dumps(prompt_context, indent=2, ensure_ascii=False)
+        context_json = json.dumps(prompt_context, separators=(",", ":"), ensure_ascii=False)
 
         errors: list[str] = []
 
