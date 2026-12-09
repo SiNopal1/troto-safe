@@ -51,7 +51,7 @@ class GeminiProvider(BaseLLMProvider):
         self,
         api_key: str,
         model: str = "gemini-3.6-flash",
-        timeout_sec: int = 12,
+        timeout_sec: int = 45,
     ) -> None:
         self.api_key = (api_key or "").strip()
         self.model = model
@@ -72,7 +72,7 @@ class GeminiProvider(BaseLLMProvider):
 
         client = genai.Client(
             api_key=self.api_key,
-            http_options=types.HttpOptions(timeout=max(1, int(self.timeout_sec)) * 1000),
+            http_options=types.HttpOptions(timeout=max(15, int(self.timeout_sec)) * 1000),
         )
         prompt_text = (
             f"KONTEKS TELEMETRI NYATA (JSON):\n{context_json}\n\n"
@@ -96,7 +96,10 @@ class GeminiProvider(BaseLLMProvider):
         config = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.2,
-            max_output_tokens=600,
+            max_output_tokens=800,
+            thinking_config=types.ThinkingConfig(
+                thinking_level=types.ThinkingLevel.MINIMAL,
+            ),
         )
         response = client.models.generate_content(
             model=self.model,
